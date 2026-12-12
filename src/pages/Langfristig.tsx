@@ -82,6 +82,7 @@ function LearnForm({ goal, mode, onDone }: { goal: Goal; mode: "timer" | "manuel
 
 export default function Langfristig() {
   const { goals, sessions, timer, deleteSession } = useStore();
+  const [all, setAll] = useState<string | null>(null);
   const now = useNow(60000);
   const [edit, setEdit] = useState<Goal | "new" | null>(null);
   const [learn, setLearn] = useState<{ goal: Goal; mode: "timer" | "manuell" } | null>(null);
@@ -125,6 +126,21 @@ export default function Langfristig() {
               <button className="btn" onClick={() => setLearn({ goal: g, mode: "manuell" })}>Zeit nachtragen</button>
               <button className="btn ghost small" onClick={() => setEdit(g)}>Bearbeiten</button>
             </div>
+            {mine.length > 0 && (
+              <div className="goal-log">
+                <p className="muted small"><b>Was du eingetragen hast</b> ({mine.length})</p>
+                <ul className="mini-list">
+                  {[...mine].sort((a, b) => (b.date + b.created_at).localeCompare(a.date + a.created_at)).slice(0, all === g.id ? undefined : 6).map((s) => (
+                    <li key={s.id}>
+                      <span className="mono">{shortDate(s.date)}</span>
+                      <span className="ml-what">{[s.lernfeld, s.topic].filter((x, i, a) => x && a.indexOf(x) === i).join(" – ") || "Lernen"}</span>
+                      <span className="mono">{fmtMin(s.minutes)}</span>
+                    </li>
+                  ))}
+                </ul>
+                {mine.length > 6 && <button className="link small" onClick={() => setAll(all === g.id ? null : g.id)}>{all === g.id ? "Weniger zeigen" : `Alle ${mine.length} zeigen`}</button>}
+              </div>
+            )}
             {lfs.map(([lf, v]) => (
               <div key={lf} className="cmp">
                 <button className="lf-row" onClick={() => setOpen(open === g.id + lf ? null : g.id + lf)}>

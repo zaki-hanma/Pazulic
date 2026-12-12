@@ -384,3 +384,9 @@ textarea.note { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1p
 .drive-list li { flex-wrap: wrap; gap: 6px; }
 .drive-list select { max-width: 190px; font-size: .85rem; padding: 6px 8px; }
 @media (max-width: 900px) { .net-bar { margin-right: 48px; } }
+
+/* Langfristig: kleine Liste der Einträge */
+.goal-log { margin: 10px 0 4px; }
+.mini-list { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 2px; font-size: .78rem; }
+.mini-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; padding: 3px 6px; border-radius: 6px; background: rgba(255,255,255,.04); }
+.mini-list .ml-what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
