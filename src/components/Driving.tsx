@@ -42,7 +42,7 @@ export default function Driving() {
           <div><span className="muted small">Gemacht</span><b className="mono">{fmtU(doneU)}</b><span className="muted small">{done.length} {done.length === 1 ? "Termin" : "Termine"} · {fmtMin(done.reduce((a, l) => a + l.min, 0))}</span></div>
           <div><span className="muted small">Geplant</span><b className="mono">{fmtU(planU)}</b><span className="muted small">{plan.length} {plan.length === 1 ? "Termin" : "Termine"}</span></div>
         </div>
-        <p className="muted small">Gezählt werden nur <b>abgehakte</b> Fahrstunden. Je 45 Min. = 1 Fahrstunde (60 Min. = 1,33 · 90 Min. = 2).</p>
+        <p className="muted small">Gezählt werden nur <b>abgehakte</b> Fahrstunden. Je 45 Min. = 1 Fahrstunde.</p>
         {open.length > 0 && <p className="err small">⚠️ {open.length} vergangene {open.length === 1 ? "Fahrstunde ist" : "Fahrstunden sind"} nicht abgehakt und {open.length === 1 ? "zählt" : "zählen"} nicht. Unten abhaken ✓ oder „Keine Fahrstunde“ wählen.</p>}
 
         <h3>Sonderfahrten (Pflicht Klasse B)</h3>
@@ -65,7 +65,7 @@ export default function Driving() {
         <ul className="sessions drive-list">
           {list.map((l) => (
             <li key={l.key}>
-              <span><b>{shortDate(l.date)}</b> {l.start}–{l.end} <span className="muted small">{l.title} · {l.min} Min. = {fmtU(units(l.min))} · {l.type === "keine" ? "zählt nicht" : l.done ? "✓ gemacht" : l.past ? "nicht abgehakt" : "geplant"}</span></span>
+              <span><b>{shortDate(l.date)}</b> {l.start}–{l.end} <span className="muted small">{l.title} · {l.min} Min.{Number.isInteger(units(l.min)) ? ` = ${units(l.min)} ${units(l.min) === 1 ? "Fahrstunde" : "Fahrstunden"}` : ""} · {l.type === "keine" ? "zählt nicht" : l.done ? "✓ gemacht" : l.past ? "nicht abgehakt" : "geplant"}</span></span>
               {l.past && !l.done && l.type !== "keine" && <button className="btn small primary" onClick={() => check(l)}>✓ Gemacht</button>}
               <select value={l.type} onChange={(e) => setType(l.key, e.target.value as DriveType)} aria-label="Art der Fahrstunde">
                 {ORDER.map((t) => <option key={t} value={t}>{DRIVE_LABEL[t]}</option>)}
