@@ -4,7 +4,7 @@ import { affectedBy, useVacations } from "../lib/vacation";
 import type { Period } from "../lib/vacation";
 import { OFF_ICON, OFF_LABEL } from "../lib/vacation";
 import { kindInfo } from "../lib/labels";
-import { hhmm, shortDate, today } from "../lib/dates";
+import { addDays, hhmm, shortDate, today } from "../lib/dates";
 import Sheet from "./Sheet";
 
 const range = (p: Period) => (p.start === p.end ? shortDate(p.start) : `${shortDate(p.start)} – ${shortDate(p.end)}`);
@@ -17,7 +17,9 @@ export default function VacationPrompt() {
   const choices = settings.vacation_choices ?? {};
 
   const todo = useMemo(() => periods
-    .filter((p) => p.end >= today() && !choices[p.key])
+    // Nur Urlaub in den nächsten 120 Tagen: Weiter weg sieht Pazulic Google-Termine noch nicht ganz
+    // (sonst wird der Zeitraum jeden Tag länger und die Frage käme jeden Tag neu).
+    .filter((p) => p.end >= today() && p.start <= addDays(today(), 120) && !choices[p.key])
     .map((p) => ({ p, list: affectedBy(p, blocks) }))
     .map((x) => ({ ...x, alltag: x.list.filter((a) => a.alltag) }))
     // Nur fragen, wenn wirklich Alltag (Arbeit, Schule, Fahrt …) im Urlaub steht – nicht wegen Schlafen, Essen, Serie …

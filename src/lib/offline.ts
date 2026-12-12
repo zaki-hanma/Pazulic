@@ -18,7 +18,16 @@ function readQ(uid: string): Op[] { try { return JSON.parse(localStorage.getItem
 function writeQ(uid: string, q: Op[]) { try { localStorage.setItem(qKey(uid), JSON.stringify(q)); } catch { /* voll */ } window.dispatchEvent(new Event("pazulic-queue")); }
 export const pendingCount = (uid: string | undefined) => (uid ? readQ(uid).length : 0);
 
-async function exec(op: Op) {
+/** Ohne Antwort nach 8 Sek. gilt es als „kein Netz“ (dann wird die Änderung gemerkt). */
+function withTimeout<T>(p: PromiseLike<T>, ms = 8000): Promise<T | { error: { message: string } }> {
+  return Promise.race([Promise.resolve(p), new Promise<{ error: { message: string } }>((r) => setTimeout(() => r({ error: { message: "network timeout" } }), ms))]);
+}
+
+async function exec(op: Op): Promise<{ error: { message?: string } | null }> {
+  return withTimeout(execRaw(op)) as Promise<{ error: { message?: string } | null }>;
+}
+
+async function execRaw(op: Op) {
   const t = supabase.from(op.table);
   if (op.t === "update") return t.update(op.row).eq("id", op.id);
   if (op.t === "insert") return t.insert(op.row);

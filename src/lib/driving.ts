@@ -50,5 +50,6 @@ export function collectLessons(blocks: Block[], google: Map<string, GEvent[]>, m
   return out.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 }
 
-/** Fahrstunden à 45 Minuten (auf halbe Stunden gerundet) */
-export const units = (min: number) => Math.round((min / 45) * 2) / 2;
+/** Fahrstunden à 45 Minuten, wie die Fahrschule zählt: angefangene Reste zählen nicht.
+ *  45–89 Min. = 1 (z. B. 60 Min. inkl. Wechsel), 90–134 Min. = 2 (Doppelstunde), 135 Min. = 3 … */
+export const units = (min: number) => (min <= 0 ? 0 : Math.max(1, Math.floor((min + 10) / 45)));

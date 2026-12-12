@@ -36,7 +36,7 @@ export default function Driving() {
           <div><span className="muted small">Gemacht</span><b className="mono">{fmtU(doneU)}</b><span className="muted small">{done.length} {done.length === 1 ? "Termin" : "Termine"} · {fmtMin(done.reduce((a, l) => a + l.min, 0))}</span></div>
           <div><span className="muted small">Geplant</span><b className="mono">{fmtU(planU)}</b><span className="muted small">{plan.length} {plan.length === 1 ? "Termin" : "Termine"}</span></div>
         </div>
-        <p className="muted small">Gezählt in Fahrstunden à 45 Min. (90 Min. = 2 Fahrstunden).</p>
+        <p className="muted small">Gezählt wie bei der Fahrschule: Termin mit 60 Min. = 1 Fahrstunde, 90 Min. = 2 Fahrstunden (Doppelstunde).</p>
 
         <h3>Sonderfahrten (Pflicht Klasse B)</h3>
         {(Object.keys(SPECIAL_NEED) as DriveType[]).map((t) => {
@@ -58,7 +58,7 @@ export default function Driving() {
         <ul className="sessions drive-list">
           {list.map((l) => (
             <li key={l.key}>
-              <span><b>{shortDate(l.date)}</b> {l.start}–{l.end} <span className="muted small">{l.title}{l.past ? "" : " · geplant"}</span></span>
+              <span><b>{shortDate(l.date)}</b> {l.start}–{l.end} <span className="muted small">{l.title}{l.past ? "" : " · geplant"} · = {units(l.min)} {units(l.min) === 1 ? "Fahrstunde" : "Fahrstunden"}</span></span>
               <select value={l.type} onChange={(e) => setType(l.key, e.target.value as DriveType)} aria-label="Art der Fahrstunde">
                 {ORDER.map((t) => <option key={t} value={t}>{DRIVE_LABEL[t]}</option>)}
               </select>

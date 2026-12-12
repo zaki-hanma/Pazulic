@@ -114,9 +114,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const stored = (): AuthSession | null => {
       try { const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token")); return k ? (JSON.parse(localStorage.getItem(k)!) as AuthSession) : null; } catch { return null; }
     };
-    if (!navigator.onLine) { const s0 = stored(); if (s0) { setAuth(s0); setAuthReady(true); } }
+    let settled = false;
+    if (!navigator.onLine) { const s0 = stored(); if (s0) { setAuth(s0); setAuthReady(true); settled = true; } }
+    // Schlechtes Netz: Anmeldung erneuern kann lange dauern – nach 2,5 Sek. mit dem gespeicherten Stand starten
+    const slow = window.setTimeout(() => { if (settled) return; const s0 = stored(); if (s0) { settled = true; setAuth(s0); setAuthReady(true); } }, 2500);
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session || navigator.onLine) setAuth(data.session);
+      window.clearTimeout(slow);
+      if (data.session) setAuth(data.session);
+      else if (!settled && navigator.onLine) setAuth(null);
+      settled = true;
       setAuthReady(true);
     });
     const { data } = supabase.auth.onAuthStateChange((e, s) => {
