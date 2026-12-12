@@ -13,7 +13,7 @@ export const DRIVE_LABEL: Record<DriveType, string> = {
 /** Pflicht-Sonderfahrten Klasse B (je 45 Min.) */
 export const SPECIAL_NEED: Partial<Record<DriveType, number>> = { ueberland: 5, autobahn: 4, nacht: 3 };
 
-export interface Lesson { key: string; date: string; start: string; end: string; title: string; min: number; type: DriveType; past: boolean; source: "google" | "plan" }
+export interface Lesson { key: string; date: string; start: string; end: string; title: string; min: number; type: DriveType; past: boolean; done: boolean; source: "google" | "plan"; uid?: string; blockId?: string }
 
 function guess(title: string): DriveType {
   if (/autobahn/i.test(title)) return "autobahn";
@@ -33,7 +33,8 @@ export function collectLessons(blocks: Block[], google: Map<string, GEvent[]>, m
       const gk = googleKind(ev.title, marks.find((m) => m.uid === ev.uid && m.date === date), rules);
       if (!FAHR_RE.test(ev.title) && !isFahrKind(gk.custom)) continue;
       const key = `g|${ev.uid}|${date}`;
-      out.push({ key, date, start: ev.start, end: ev.end, title: ev.title, min: Math.max(0, minutesBetween(ev.start, ev.end)), type: types[key] ?? guess(ev.title), past: at(date, ev.end) <= now, source: "google" });
+      const done = !!marks.find((m) => m.uid === ev.uid && m.date === date)?.done;
+      out.push({ key, date, start: ev.start, end: ev.end, title: ev.title, min: Math.max(0, minutesBetween(ev.start, ev.end)), type: types[key] ?? guess(ev.title), past: at(date, ev.end) <= now, done, source: "google", uid: ev.uid });
     }
   }
   // Plan-Einträge (nur einzelne, keine Serien)
@@ -45,11 +46,12 @@ export function collectLessons(blocks: Block[], google: Map<string, GEvent[]>, m
     const s = b.start_time.slice(0, 5), e = b.end_time.slice(0, 5);
     // gleicher Termin schon aus Google? (gleiches Datum + gleiche Startzeit) → nicht doppelt zählen
     if (out.some((l) => l.date === d && l.start === s)) continue;
-    out.push({ key, date: d, start: s, end: e, title: b.title, min: Math.max(0, minutesBetween(s, e)), type: types[key] ?? guess(b.title), past: at(d, e) <= now, source: "plan" });
+    out.push({ key, date: d, start: s, end: e, title: b.title, min: Math.max(0, minutesBetween(s, e)), type: types[key] ?? guess(b.title), past: at(d, e) <= now, done: o.done, source: "plan", blockId: b.id });
   }
   return out.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 }
 
-/** Fahrstunden à 45 Minuten, wie die Fahrschule zählt: angefangene Reste zählen nicht.
- *  45–89 Min. = 1 (z. B. 60 Min. inkl. Wechsel), 90–134 Min. = 2 (Doppelstunde), 135 Min. = 3 … */
-export const units = (min: number) => (min <= 0 ? 0 : Math.max(1, Math.floor((min + 10) / 45)));
+/** Fahrstunden à 45 Minuten: jede 45 Min. = 1 Fahrstunde (60 Min. = 1,33; 90 Min. = 2). */
+export const units = (min: number) => Math.max(0, min) / 45;
+/** Anzeige: höchstens 2 Nachkommastellen, deutsch */
+export const fmtUnits = (n: number) => (Math.round(n * 100) / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 });
